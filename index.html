@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05060f">
+<meta name="color-scheme" content="dark">
+<title>Explore · Job Finder</title>
+<link rel="stylesheet" href="ui/universe.css">
+</head>
+<body class="loading">
+<!-- Job Finder: Explore, the Universe (Phase 3A engine, Phase 3B cinematic effects in /ui/universe-fx.js). Served only by your own Job Finder server in your Codespace
+     (python -m pipeline.web, /explore). Job data and match results come from /api/jobs on that server; nothing is uploaded.
+     The earlier Radar and Horizon screen is at /explore?classic. The approved look is design/universe-v2-reference.html. -->
+<div id="stage"><div class="neb" id="neb1" aria-hidden="true"></div><div class="neb mint" id="neb2" aria-hidden="true"></div><canvas id="cv" aria-hidden="true"></canvas></div>
+<div id="hits" role="group" aria-label="Constellations"></div>
+
+<div class="chrome">
+  <header class="top">
+    <div class="heads">
+      <div class="eyebrow">Job Finder · Explore</div>
+      <h1 id="title">Job universe</h1>
+      <p class="sub" id="sub">Loading your matches…</p>
+      <div class="crumb" id="crumb" hidden>
+        <button class="pill" id="back" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Universe</button>
+        <button class="pill" id="prev" type="button" aria-label="Previous constellation">‹ <span class="nm" id="prevName"></span></button>
+        <button class="pill" id="next" type="button" aria-label="Next constellation"><span class="nm" id="nextName"></span> ›</button>
+        <button class="pill" id="poolBtn" type="button" hidden aria-expanded="false" aria-controls="pool"></button>
+      </div>
+    </div>
+    <a class="pill" id="listBtn" style="display:none" href="#" aria-label="List view: the job list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="lbl">List view</span></a>
+    <button class="pill" id="viewBtn" type="button" aria-expanded="false" aria-controls="sheet">View</button>
+  </header>
+  <div class="bar" id="bar">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search all jobs" aria-label="Search all jobs" autocomplete="off" spellcheck="false" aria-controls="results" aria-expanded="false">
+      <div class="results" id="results" role="listbox" aria-label="Matching jobs" hidden></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Show">
+      <button class="chip" type="button" data-chip="all" aria-pressed="true">All <b id="nAll"></b></button>
+      <button class="chip" type="button" data-chip="top" aria-pressed="false" style="display:none">Top matches <b id="nTop"></b></button>
+      <button class="chip" type="button" data-chip="soon" aria-pressed="false">Closing soon <b id="nSoon"></b></button>
+      <button class="chip" type="button" data-chip="saved" aria-pressed="false">Saved <b id="nSaved"></b></button>
+    </div>
+    <label class="lens">Group by
+      <select id="lens">
+        <option value="department">Department</option><option value="employer">Employer</option>
+        <option value="match">Match strength</option><option value="deadline">Deadline urgency</option>
+      </select>
+    </label>
+  </div>
+  <div class="bottom"><span class="hint" id="hint"></span></div>
+  <div class="dock" id="dock">
+    <button class="pill ibtn" id="zout" type="button" aria-label="Zoom out">−</button>
+    <button class="pill ibtn" id="zin" type="button" aria-label="Zoom in">+</button>
+    <button class="pill" id="resetBtn" type="button" aria-label="Reset view to the whole universe"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5 5 0 1 1 3 9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2.5 2.8v3.7h3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Reset view</span></button>
+  </div>
+  <div class="tip" id="tip" aria-hidden="true"></div>
+  <div class="hud" id="hud" aria-hidden="true">
+    <div class="hud-top"><span>WARP DRIVE</span><span id="hudS">Cruising</span></div>
+    <div class="hud-k"><span>Camera velocity</span><span id="hudD">Inbound</span></div>
+    <div class="hud-v"><i id="hudV"></i></div>
+    <div class="hud-k"><span>Acceleration</span><span>on-screen motion only</span></div>
+    <div class="hud-a"><i id="hudA"></i></div>
+  </div>
+  <div class="mini" id="mini">
+    <div class="mini-head">
+      <div class="lvl" id="lvl" role="status" aria-label="Exploration level: Universe"><i class="on"></i><i></i><i></i><b id="lvlName">Universe</b></div>
+      <button class="mini-tog" id="miniTog" type="button" aria-expanded="true" aria-controls="miniCv">Hide</button>
+    </div>
+    <canvas id="miniCv" role="img" aria-label="Map of the universe: the box shows what you can see. Tap a constellation to travel there."></canvas>
+  </div>
+  <div class="skipwrap"><button class="pill" id="skip" type="button" hidden>Skip intro</button></div>
+</div>
+
+<section class="sheet" id="sheet" hidden aria-label="View settings">
+  <h2 style="display:none">Priority threshold</h2>
+  <label class="thr" style="display:none"><input type="range" id="thr" min="50" max="100" step="5" value="90" aria-describedby="thrNote"><b id="thrVal">90%</b></label>
+  <p class="note" id="thrNote" style="display:none">Display and sorting only. Jobs with at least this share of essentials met get a mint halo and count as top matches. Nothing is applied for.</p>
+  <h2>Motion and effects</h2>
+  <div class="seg" id="motion" role="group" aria-label="Motion and effects">
+    <button type="button" data-m="auto" aria-pressed="true">Device</button><button type="button" data-m="full" aria-pressed="false">Full cinematic</button><button type="button" data-m="balanced" aria-pressed="false">Balanced</button>
+    <button type="button" data-m="minimal" aria-pressed="false">Minimal</button><button type="button" data-m="reduced" aria-pressed="false">Reduced motion</button>
+  </div>
+  <p class="note" id="motionNote" aria-live="polite"></p>
+  <button class="pill" id="warpDemo" type="button">Travel to a far constellation</button>
+  <h2>Entrance</h2>
+  <div class="row2"><button class="pill" id="replayFirst" type="button">First visit</button><button class="pill" id="replayReturn" type="button">Returning</button></div>
+  <h2>Performance</h2>
+  <label class="tog">Lighten effects on slower devices <input type="checkbox" id="autoTog" checked></label>
+  <label class="tog">Show frame timing <input type="checkbox" id="perfTog"></label>
+  <label class="tog">Touch diagnostics <input type="checkbox" id="touchTog"></label>
+  <label class="tog">Constellation images (faster drawing) <input type="checkbox" id="imgTog" checked></label>
+  <p class="note">Off unless you turn it on. Move or zoom the view to measure; nothing is saved or sent.</p>
+  <div class="row2"><a class="pill" href="?simulate=1270">Test with 1,270 jobs</a><a class="pill" href="./">All jobs</a></div>
+  
+  
+  
+  <p class="note">Public job board: postings from public employer job sites, as last collected (2026-11-29 21:38, Edmonton time). Always confirm details on the posting itself. Deadlines are counted in each employer's own time zone. Saved marks are read from the job list and never changed here.</p>
+</section>
+
+<section class="pool" id="pool" hidden aria-label="Departments in this constellation"></section>
+<div class="preview" id="preview" hidden></div>
+<div class="chooser" id="chooser" hidden role="dialog" aria-label="Jobs at this spot"></div>
+<div class="perf" id="perf" hidden aria-live="off"></div>
+<pre class="tdiag" id="tdiag" hidden aria-hidden="true"></pre>
+<aside class="panel" id="panel" aria-label="Job details" tabindex="-1"></aside>
+<p class="status" id="status" role="status" hidden></p>
+<p class="sim" id="sim" role="status" hidden></p>
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="ui/zones.js"></script>
+<script src="ui/jobmath.js"></script>
+<script src="ui/cluster.js"></script>
+<script src="ui/universe.js"></script>
+<script src="ui/universe-fx.js"></script>
+</body>
+</html>
