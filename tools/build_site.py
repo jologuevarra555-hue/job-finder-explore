@@ -11,6 +11,8 @@ for f in ("zones.js", "jobmath.js", "cluster.js", "universe.js", "universe-fx.js
 for f in (src / "ui" / "fonts").iterdir():
     shutil.copy(f, out / "ui" / "fonts" / f.name)
 shutil.copy(feed, out / "jobs.json")
+shutil.copy(feed.with_name("postings.json"), out / "postings.json")
+shutil.copy(Path(__file__).with_name("list.html"), out / "list.html")   # the public job list (jobs left, posting right)
 def patch(path, pairs):
     s = path.read_text(encoding="utf-8")
     for a, b in pairs:
@@ -23,27 +25,26 @@ html = (src / "ui" / "universe.html").read_text(encoding="utf-8")
 # a project site lives under /<repo>/, so every address becomes relative; the job list, Sources and the classic screens need
 # the private app (and your profile), so their links are hidden
 patch(out / "index.html", [('href="/ui/', 'href="ui/'), ('src="/ui/', 'src="ui/'),
-                           ('<a class="pill" id="listBtn" href="/list"', '<a class="pill" id="listBtn" hidden href="#"'),
+                           ('<a class="pill" id="listBtn" href="/list"', '<a class="pill" id="listBtn" href="list.html"'),
                            ('<a class="pill" href="/?simulate=1270">', '<a class="pill" href="?simulate=1270">'),
                            ('<a class="pill" href="/">Your jobs</a>', '<a class="pill" href="./">All jobs</a>'),
                            ('<a class="pill" href="/explore?classic">Classic Radar and Horizon</a>', ''),
-                           ('<a class="pill" href="/list">List view (the job list)</a>', '')])
+                           ('<a class="pill" href="/list">List view (the job list)</a>', '<a class="pill" href="list.html">List view (the job list)</a>')])
 patch(out / "ui" / "universe.js", [('fetch("/api/jobs"', 'fetch("jobs.json"'),
-                                   ('el("a", {class: "pill", href: "/list"}, "List view")', 'null'),
-                                   (', " ", el("a", {href: "/list"}, "Open the job list")', '')])
+                                   ('el("a", {class: "pill", href: "/list"}, "List view")', 'el("a", {class: "pill", href: "list.html#" + encodeURIComponent(j.key)}, "Full posting")'),
+                                   (', " ", el("a", {href: "/list"}, "Open the job list")', ', " ", el("a", {href: "list.html"}, "Open the job list")')])
 patch(out / "ui" / "universe.css", [('url("/ui/fonts/', 'url("fonts/')])   # relative to the stylesheet
 # public version: job postings only. Everything that speaks of "your" match is removed (the feed has no match data)
 import json
-made = json.loads(feed.read_text(encoding="utf-8"))["made"]
-patch(out / "index.html", [('<a class="pill" id="listBtn" hidden href="#"', '<a class="pill" id="listBtn" style="display:none" href="#"'),
-    ('<h1 id="title">Your universe</h1>', '<h1 id="title">Job universe</h1>'),
+made = json.loads(feed.read_text(encoding="utf-8"))["collected"]
+patch(out / "index.html", [('<h1 id="title">Your universe</h1>', '<h1 id="title">Job universe</h1>'),
     ('<button class="chip" type="button" data-chip="top" aria-pressed="false">', '<button class="chip" type="button" data-chip="top" aria-pressed="false" style="display:none">'),
     ('<h2>Priority threshold</h2>', '<h2 style="display:none">Priority threshold</h2>'),
     ('<label class="thr"><input type="range" id="thr"', '<label class="thr" style="display:none"><input type="range" id="thr"'),
     ('<p class="note" id="thrNote">', '<p class="note" id="thrNote" style="display:none">'),
     ('<h2>Earlier screens</h2>', ''),
     ("<p class=\"note\">Match % is the share of a job's essential requirements that appear met in your profile, partly met counting as half.",
-     f"<p class=\"note\">Public job board: postings from public employer job sites, as last collected ({made}, Edmonton time). Always confirm details on the posting itself.")])
+     f"<p class=\"note\">Public job board: postings from public employer job sites, as last collected (job data from {made}). Always confirm details on the posting itself.")])
 patch(out / "ui" / "universe.js", [
     ('const range = c => c.lo == null ? "no essentials read" :', 'const range = c => c.lo == null ? "" :'),
     ('bits.push(range(c)); if (c.prio)', 'if (range(c)) bits.push(range(c)); if (c.prio)'),
