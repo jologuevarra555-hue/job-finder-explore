@@ -1,8 +1,8 @@
 # Job Finder: job universe (public)
 
 An interactive map of current public-sector job postings in Alberta, grouped into "constellations" by department.
-- **Explore** (the home page): scroll or pinch to zoom, click a constellation, then a job to see its details.
-- **List view** (`list.html`): the jobs on the left, the selected posting on the right, with search, employer and location filters.
+- **Job list** (the home page): the jobs on the left, the selected posting on the right, with search, employer and location filters.
+- **Explore** (`explore.html`, the Explore button): the visual job universe. Scroll or pinch to zoom, click a constellation, then a job.
 
 - **Data:** postings collected from public employer job sites (`jobs.json`). Always confirm details on the posting itself.
 - **Contact details:** recruiters' email addresses and phone numbers are left on the original postings, not copied here.

@@ -717,7 +717,7 @@
       j.tier_text ? el("p", {class: "tier"}, el("b", {}, "Matcher's fit: " + j.tier_text + ". "), j.tier_reason || "") : null,
       savedKeys().has(j.key) ? el("p", {class: "saved-note"}, "★ Saved in the job list") : null,
       el("div", {class: "acts"}, j.url ? el("a", {class: "pill primary", href: j.url, target: "_blank", rel: "noopener noreferrer"}, "Open the posting ↗") : null,
-        el("a", {class: "pill", href: "list.html#" + encodeURIComponent(j.key)}, "Full posting"))].filter(Boolean));
+        el("a", {class: "pill", href: "./#" + encodeURIComponent(j.key)}, "Full posting"))].filter(Boolean));
     p.classList.add("on");
     setTimeout(() => { if (selJob === j) p.focus({preventScroll: true}); }, 60);
   }
@@ -1047,7 +1047,7 @@
       data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || "Job Finder could not load your matches.");
     } catch (e) {
-      st.replaceChildren((e && e.message) || "Job Finder could not load your matches.", " ", el("a", {href: "list.html"}, "Open the job list"));
+      st.replaceChildren((e && e.message) || "Job Finder could not load your matches.", " ", el("a", {href: "./"}, "Open the job list"));
       st.hidden = false; document.body.classList.remove("loading"); $("sub").textContent = ""; return;
     }
     all = data.jobs || [];
